@@ -1,0 +1,1 @@
+Playground for Stabilised Supralinear Networks (SSN) in Python.
