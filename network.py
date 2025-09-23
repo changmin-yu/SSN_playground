@@ -341,7 +341,7 @@ class StochasticSamplingRingSSN(nn.Module):
         self.register_buffer('theta_E', theta_E)
         self.register_buffer('theta_I', theta_I)
         
-        self.register_buffer("I_n", torch.eye(self.n_units, dtype=torch.float64))
+        self.register_buffer("I_n", torch.eye(self.n_units, dtype=torch.float64, device=self.device))
         
         dt = torch.tensor(cfg.dt_ms, dtype=torch.float64, device=self.device)
         self.register_buffer('dt', dt)
@@ -390,7 +390,8 @@ class StochasticSamplingRingSSN(nn.Module):
         W = construct_block_circulant_weight_matrix(
             self.n_E, self.n_I, 
             a_EE, a_EI, a_IE, a_II, 
-            d_EE, d_EI, d_IE, d_II
+            d_EE, d_EI, d_IE, d_II, 
+            device=self.device, 
         )
         return W
     
@@ -399,6 +400,7 @@ class StochasticSamplingRingSSN(nn.Module):
         Sigma_eta = construct_circulant_cov_ou_noise(
             self.n_E, self.n_I, 
             sigma_E, sigma_I, d_sigma, rho, 
+            device=self.device
         )
         Sigma_eta += 0.01 * self.I_n
         
@@ -439,7 +441,7 @@ class StochasticSamplingRingSSN(nn.Module):
         Sigma0: Optional[torch.Tensor] = None,
     ):
         steps = int(
-            np.round(((self.cfg.t_max_ms if t_max_ms is None else t_max_ms) / self.dt))
+            np.round(((self.cfg.t_max_ms if t_max_ms is None else t_max_ms) / float(self.dt)))
         )
         W = self.construct_recurrent_weight_matrix()
         Sigma_eta = self.construct_Sigma_eta()
@@ -485,7 +487,7 @@ class StochasticSamplingRingSSN(nn.Module):
         n_trials: int = 50, 
     ):
         steps = int(
-            np.round(((self.cfg.t_max_ms if t_max_ms is None else t_max_ms) / self.dt))
+            np.round(((self.cfg.t_max_ms if t_max_ms is None else t_max_ms) / float(self.dt)))
         )
         W = self.construct_recurrent_weight_matrix()
         Sigma_eta = self.construct_Sigma_eta()

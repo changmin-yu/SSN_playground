@@ -36,6 +36,7 @@ def main():
         f.close()
 
     ssn_config = RingSSNConfig()
+    ssn_config.device = "cuda"
     ssn = StochasticSamplingRingSSN(ssn_config, h_vec=h_vec)
     
     ssn.train_stochastic(

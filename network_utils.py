@@ -3,8 +3,8 @@ import torch.nn.functional as F
 import numpy as np
 
 
-def ring_angles(n_unit: int, period: float = np.pi):
-    return torch.arange(n_unit, dtype=torch.float64) * period / n_unit
+def ring_angles(n_unit: int, period: float = np.pi, device: str = "cpu"):
+    return torch.arange(n_unit, dtype=torch.float64, device=device) * period / n_unit
 
 
 def circulant_Gaussian_kernel(
@@ -36,10 +36,11 @@ def construct_block_circulant_weight_matrix(
     d_EI: torch.Tensor,
     d_IE: torch.Tensor,
     d_II: torch.Tensor,
+    device: str = "cpu",
 ):
-    theta_E = ring_angles(nE)
-    theta_I = ring_angles(nI)
-    
+    theta_E = ring_angles(nE, device=device)
+    theta_I = ring_angles(nI, device=device)
+
     W_EE_top_row = circulant_Gaussian_kernel(theta_E, theta_E, a_EE, d_EE)[0]
     W_EI_top_row = circulant_Gaussian_kernel(theta_E, theta_I, a_EI, d_EI)[0]
     W_IE_top_row = circulant_Gaussian_kernel(theta_I, theta_E, a_IE, d_IE)[0]
@@ -64,10 +65,11 @@ def construct_circulant_cov_ou_noise(
     sigma_I: torch.Tensor, 
     d_sigma: torch.Tensor, 
     rho: torch.Tensor, 
+    device: str = "cpu",
 ):
-    theta_E = ring_angles(nE)
-    theta_I = ring_angles(nI)
-    
+    theta_E = ring_angles(nE, device=device)
+    theta_I = ring_angles(nI, device=device)
+
     Sigma_EE_top_row = circulant_Gaussian_kernel(theta_E, theta_E, sigma_E**2, d_sigma)[0]
     Sigma_EI_top_row = circulant_Gaussian_kernel(theta_E, theta_I, rho * sigma_E * sigma_I, d_sigma)[0]
     Sigma_II_top_row = circulant_Gaussian_kernel(theta_I, theta_I, sigma_I**2, d_sigma)[0]
