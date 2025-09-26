@@ -714,7 +714,7 @@ class StochasticSamplingRingSSN(nn.Module):
                     lmd_cov=self.cfg.lmd_cov, 
                     weights_temporal=None,
                 )
-                total_los += self.regularisation(mu_pred, Sigma_pred, Sigma_eta)
+                total_loss += self.regularisation(mu_pred, Sigma_pred, Sigma_eta)
                 
                 if self.cfg.lmd_slow > 0:
                     total_loss += self.cfg.lmd_slow * self._slowness_cost(W, mu_pred, Sigma_pred)

@@ -1,6 +1,8 @@
 import numpy as np
 import pickle
 
+import torch
+
 from generative_models import GSMConfig, GaussianScaleMixture
 from network import RingSSNConfig, StochasticSamplingRingSSN
 
@@ -43,7 +45,7 @@ def main():
         h_vec=h_vec,
         mu_e=mu_e,
         Sigma_e=Sigma_e, 
-        zero_up_to_fn=lambda it, T: int(np.clip(T * it/200.0, 0, T- int(0.05*T))), 
+        zero_up_to_fn=lambda it, T: int(np.clip(T * it/200.0, 0, T - int(0.05*T))), 
     )
     
     ssn.train_adf(
@@ -51,6 +53,8 @@ def main():
         mu_e=mu_e,
         Sigma_e=Sigma_e, 
     )
+    
+    torch.save(ssn, "logs/test_ssn_model.pt")
     
     ssn_pred_moments = []
     for h in h_vec:
